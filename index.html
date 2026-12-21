@@ -926,6 +926,50 @@ body.dark #mctl .sgi{color:#5eead4}
 @media (min-width:601px) and (min-height:501px){#stage.split #nextPane:not([hidden]){top:133px}}
 
 </style>
+<style>
+/* ===== v4.6 (21.12.2026): phone layout fix after Sagi's screenshots. Desktop / projector untouched (rules only inside the phone query). ===== */
+@media (max-width:600px),(max-height:500px){
+ /* 1) home header: brand + playlist buttons in ONE slim row (was two rows, ~99px) */
+ #home .hbar{flex-wrap:nowrap!important;align-items:center!important;padding:4px 8px!important;gap:6px!important;min-height:0!important}
+ #home .hbar .brand{font-size:16px!important;flex:0 0 auto}
+ #home .hbar .tools{flex:1 1 auto;justify-content:flex-start;min-width:0;gap:4px!important}
+ #home .hbar .tools button{min-height:34px!important;height:34px;min-width:36px!important;padding:2px 10px!important}
+ #home .hbar #bBackSong{font-size:13px!important}
+ /* 2) filters: view + language + "סינון" in ONE row (the filter button no longer drops to its own row) */
+ #home .filters{flex-wrap:nowrap!important;gap:4px!important;padding:4px 6px!important;justify-content:flex-start}
+ #home .filters #fView,#home .filters #fLang{flex:0 0 auto;padding:2px!important}
+ #home .filters .chips button{min-height:32px!important;height:32px;padding:2px 8px!important;font-size:14px!important}
+ @media (max-width:340px){
+  #home .filters #fView,#home .filters #fLang{padding:1px!important}
+  #home .filters .chips button{padding:2px 5px!important;font-size:13px!important}
+  #home #dFbtn{padding:2px 6px!important;font-size:13px!important}
+ }
+ #home #dFbtn{flex:0 0 auto;min-height:34px!important;height:34px;padding:2px 9px!important;font-size:14px!important;margin-inline-start:auto}
+ /* 3) main area: small gaps and side padding (was gap 20px, padding 10px 22px) */
+ #home .hmain{padding:4px 8px 2px!important;gap:4px!important}
+ #home .hmain > h2{font-size:15px!important;margin:0!important;gap:6px!important;flex-wrap:nowrap!important;align-items:center;min-height:0}
+ #home .hmain > h2 button.small{white-space:nowrap!important;font-size:12px!important;min-height:30px!important;height:30px;padding:1px 8px!important;line-height:1.1}
+ #qWrap{margin:2px 0 4px!important}
+ #qWrap #q{min-height:40px!important;height:40px;font-size:16px!important;padding:4px 14px!important}
+ #home .hmain > section .hint, #sugg > .hint, #results > .hint{font-size:11px!important;margin:4px 2px!important}
+ /* 4) "all songs" header: count + sort pills in one slim row; sort buttons were 22px font (inherited from #alHead) and wrapped to 2 lines */
+ #alHead{flex-wrap:nowrap!important;align-items:center!important;gap:6px!important;padding:0 2px 4px!important;font-size:14px!important}
+ #alCount{font-size:14px!important;white-space:nowrap;flex:0 0 auto}
+ #alSort{display:inline-flex;flex:0 0 auto;gap:3px}
+ #alSort button{white-space:nowrap!important;font-size:13px!important;min-height:30px!important;height:30px;padding:1px 9px!important;line-height:1.1!important;margin:0!important;border-width:1px!important}
+ #alHead .hint{display:none!important}
+ #alHead #alArtistClear{font-size:12px!important;min-height:30px!important;white-space:nowrap}
+ /* 5) status footer: one slim line */
+ #status{font-size:11px!important;padding:2px 8px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ /* 6) song screen: the stage follows the VISIBLE viewport (iOS Safari / keyboard / browser bars), so the bottom menu is never pushed off-screen */
+ #stage{top:var(--sbvt,0px)!important;bottom:auto!important;height:var(--sbvh,100dvh)!important;max-height:var(--sbvh,100dvh)}
+ #mctl{padding-bottom:calc(3px + env(safe-area-inset-bottom,0px))!important}
+ /* 7) phone song scroll area had padding-bottom:40vh. In border-box that padding is a minimum height (~40% of the screen),
+       so when the visible area shrinks (iPhone keyboard / browser bars) the song area cannot shrink and pushes the bottom menu out of the stage */
+ #stage.mscroll #cols{padding-bottom:72px!important}
+ #stage > #mctl{flex-shrink:0!important}
+}
+</style>
 <script>
 /* web/PWA build: register the offline service worker (cache-first, precaches everything on the first visit) */
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
@@ -3124,5 +3168,36 @@ window.SB_SAVE = { target: function () { return target; }, set: function (t) { t
 
 </script>
 <script>if (!window.SONGBOOK || !window.SONGBOOK.songs) window.SB_FAIL("missing", "data/index.js"); else if (!window.SONGBOOK_APP) window.SB_FAIL("js", "init");</script>
+<script>
+/* v4.6 phone: keep the song screen (#stage, position:fixed) inside the visible viewport.
+   On iPhone, focusing the search box opens the keyboard and iOS scrolls the page; afterwards the fixed stage can stay shifted,
+   so the top is cut off and the bottom menu is below the screen. We follow visualViewport (height + offsetTop) and undo stray page scrolls. */
+(function(){
+  var root=document.documentElement, vv=window.visualViewport;
+  function mob(){ return window.matchMedia && window.matchMedia('(max-width: 600px), (max-height: 500px)').matches; }
+  function fit(){
+    if(!mob()){ root.style.removeProperty('--sbvh'); root.style.removeProperty('--sbvt'); return; }
+    var h = vv ? vv.height : window.innerHeight;
+    var t = vv ? vv.offsetTop : 0;
+    if(!h) return;
+    root.style.setProperty('--sbvh', Math.round(h)+'px');
+    root.style.setProperty('--sbvt', Math.round(t)+'px');
+  }
+  function unscroll(){
+    if(!mob()) return;
+    var se=document.scrollingElement||document.documentElement;
+    if((window.scrollY||0)!==0 || se.scrollTop!==0){ window.scrollTo(0,0); se.scrollTop=0; }
+    fit();
+  }
+  if(vv){ vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', function(){ setTimeout(fit,150); setTimeout(fit,500); });
+  window.addEventListener('scroll', function(){ if(mob() && (window.scrollY||0)!==0) unscroll(); }, {passive:true});
+  document.addEventListener('focusout', function(){ setTimeout(unscroll,60); setTimeout(unscroll,350); }, true);
+  document.addEventListener('focusin', function(){ setTimeout(fit,300); }, true);
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', fit); else fit();
+  window.addEventListener('load', fit);
+})();
+</script>
 </body>
 </html>
