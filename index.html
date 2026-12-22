@@ -970,6 +970,43 @@ body.dark #mctl .sgi{color:#5eead4}
  #stage > #mctl{flex-shrink:0!important}
 }
 </style>
+<style>
+/* ===== v4.7 (22.12.2026): phone "screen cut off sideways" fix. Desktop / projector untouched. ===== */
+@media (max-width:600px),(max-height:500px){
+ /* iPhone Safari zooms the whole page in when a text field / select with font-size < 16px gets focus, and stays zoomed afterwards:
+    the page is then wider than the screen, the right side is cut off and (RTL) the left end of the top button row is cut off.
+    Song search #sq is 15px; #saveSel is 15px inside #home which is drawn at zoom .9 (=> 13.5px); #q is 16px but also inside zoom .9 (=> 14.4px).
+    Make every focusable field at least 16px AS DRAWN. */
+ #stageSearch #sq, #sq{font-size:16px!important}
+ #home input:not([type=checkbox]):not([type=radio]):not([type=file]), #home select, #home textarea,
+ #sugWin input:not([type=checkbox]):not([type=file]), #sugWin select, #plPanel input, #plPanel select,
+ #help input, #help select, #endPanel input, #endPanel select, #picker input, #picker select{font-size:18px!important}
+ /* keep the "save to" row on one line with the slightly larger select */
+ #qWrap #q, #home #q{font-size:18px!important}
+ #saveTo{flex-wrap:nowrap!important}
+ #saveTo select{max-width:70%}
+ /* top button row after returning from a song ("חזרה לשיר" shown): at 320-393px the row was wider than its space
+    (by 83px at 320, 22px at 375), so in RTL the left buttons ("הערב", "...") were cut off. Tighten paddings/gaps so it fits. */
+ #home .hbar:has(#bBackSong:not([hidden])){padding-left:4px!important;padding-right:4px!important;gap:4px!important}
+ #home .hbar:has(#bBackSong:not([hidden])) .tools{gap:3px!important}
+ #home .hbar:has(#bBackSong:not([hidden])) .tools button{padding-left:6px!important;padding-right:6px!important;min-width:32px!important}
+ #home .hbar:has(#bBackSong:not([hidden])) .brand{font-size:15px!important}
+ @media (max-width:340px){
+  #home .hbar:has(#bBackSong:not([hidden])) .tools button{padding-left:3px!important;padding-right:3px!important;min-width:28px!important}
+  #home .hbar:has(#bBackSong:not([hidden])) .brand{font-size:14px!important}
+ }
+ /* top button row: let it scroll sideways only if it truly does not fit, and never push the page wider */
+ #home .hbar .tools{overflow-x:auto;max-width:100%}
+}
+</style>
+<style>
+/* v4.7 phone: no main-choice label and no blue selected look on suggestion cards (computer / projector unchanged).
+   Same phone condition as the other mobile rules: portrait phones and phone landscape. */
+@media (max-width:600px),(max-height:500px){
+ .pr .topmark:not(.fromset){display:none!important}
+ .pr.sel{border-color:transparent!important;box-shadow:0 1px 2px rgba(20,30,60,.07)!important}
+}
+</style>
 <script>
 /* web/PWA build: register the offline service worker (cache-first, precaches everything on the first visit) */
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
@@ -1604,7 +1641,7 @@ $('shead').addEventListener('click', function (e) { var a = e.target.closest('.s
 $('resList').addEventListener('click', function (e) { var a = e.target.closest('.a, .pa'); if (!a) return; var row = a.closest('[data-id]'); var sg = row && BYID[row.dataset.id]; if (sg && sg.artist) { e.stopPropagation(); showArtist(sg.artist); } }, true);
 if ($('alArtistClear')) $('alArtistClear').onclick = function () { alArtist = ''; alBuild(); focusQ(); };
 $('alSort').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; alSort = b.dataset.v; if (alSort === 'random') alSeed = Math.floor(Math.random() * 2e9) + 1; $('alBox').scrollTop = 0; alBuild(); focusQ(); };
-$('fView').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; homeView = b.dataset.v; syncFilterUI(); doSearch(); if (homeView === 'all') alBuild(); focusQ(); };
+$('fView').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; homeView = b.dataset.v; syncFilterUI(); doSearch(); if (homeView === 'all') alBuild(); if ((window.matchMedia && window.matchMedia('(pointer: coarse)').matches) && document.activeElement && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) document.activeElement.blur(); focusQ(); };
 /* suggestions window: 15 per page, previous / next, back */
 var SW = { list: [], heb: [], eng: [], page: 0, per: 15 };
 function openSugWin() {
@@ -1693,7 +1730,7 @@ function panelHtml(P) {
       var i = rg[0] + j;
       var sel = gi === P.g && i === P.i, top = s === P.top;
       return '<div class="pr' + (sel ? ' sel' : '') + (s.hit ? ' hit' : '') + '" data-k="' + esc(keyOf(s)) + '" data-id="' + s.id + '" data-g="' + gi + '" data-i="' + i + '"><b class="num">' + (j + 1) + '</b><span class="star">' + (s.hit ? '⭐' : '') + '</span>' +
-        '<span class="pt" dir="auto">' + esc(s.title) + '</span><span class="pa" dir="auto">' + esc(s.artist) + '</span>' + (top ? '<span class="topmark">' + (P.fromSet ? '📋 מהרשימה' : 'הבחירה הראשית') + '</span>' : '') +
+        '<span class="pt" dir="auto">' + esc(s.title) + '</span><span class="pa" dir="auto">' + esc(s.artist) + '</span>' + (top ? '<span class="topmark' + (P.fromSet ? ' fromset' : '') + '">' + (P.fromSet ? '📋 מהרשימה' : 'הבחירה הראשית') + '</span>' : '') +
         '<button class="add" title="הוסף לרשימה להערב">＋</button></div>';
     }).join('') + '</section>';
   }).join('') + enE + '</div>' + pageNavHtml(P);
@@ -1751,7 +1788,7 @@ function onCardClick(e) {
 $('resList').onclick = onCardClick;
 $('suggCards').onclick = function (e) { var pb = e.target.closest('[data-pg]'); if (pb) { panelPageStep(homeP, pb.dataset.pg === 'next' ? 1 : -1); renderHomePanel(false); return; } var el = e.target.closest('.pr'); if (!el) return; var sg = BYID[el.dataset.id] || BYKEY[el.dataset.k]; if (e.target.classList.contains('add')) { addToSet(sg); e.stopPropagation(); return; } openSong(sg); };
 $('bMore').onclick = function () { variant++; renderHomePanel(true); focusQ(); };
-function focusQ() { if (view === 'home') $('q').focus(); }
+function focusQ() { if (view === 'home') { if ((window.matchMedia && window.matchMedia('(pointer: coarse)').matches)) return;   /* v4.7: on touch screens the keyboard opens only when the user taps the search field */ $('q').focus(); } }
 function activeFilters() {
   var f = ST.filters, out = [], v = window.SB_VERF || '';
   if (f.lang) out.push(f.lang === 'hebrew' ? 'עברית' : 'אנגלית');
@@ -2353,6 +2390,7 @@ function leaveSong() {   // a quick peek (left within 20s, never counted) must n
 }
 function openSong(s, fromPrev) {
   if (!s) return; stopAuto(); leaveSong();
+  if ((window.matchMedia && window.matchMedia('(pointer: coarse)').matches) && document.activeElement && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) document.activeElement.blur();   /* v4.7 */
   if (!fromPrev && curSong && curSong !== s) { navStack.push(curSong); if (navStack.length > 60) navStack.shift(); }
   curSong = s; S = null; openSong._want = s;
   view = 'stage'; returnTo = null; syncBack();
@@ -2417,7 +2455,8 @@ function playSel() { var s = panelSel(S.endP); if (s) openSong(s); }
 function goHome(withSearch, ch) {
   stopAuto(); openSong._want = null;
   if (view === 'stage' && S) returnTo = { song: S.song, v: S.v };
-  view = 'home'; closePanels(); $('stage').hidden = true; $('home').hidden = false;
+  view = 'home'; closePanels(); $('stage').hidden = true; if ((window.matchMedia && window.matchMedia('(pointer: coarse)').matches) && document.activeElement && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)) document.activeElement.blur();   /* v4.7 */
+  $('home').hidden = false;
   clearTimeout(openSong._t);
   if (withSearch) { $('q').value = ch || ''; resSel = 0; }
   if (homeP) homeP.page = 0; SW.page = 0;   // returning home always shows suggestions page 1
@@ -3199,5 +3238,60 @@ window.SB_SAVE = { target: function () { return target; }, set: function (t) { t
   window.addEventListener('load', fit);
 })();
 </script>
+<script>
+/* v4.7 phone: recover from a page that is zoomed in or shifted sideways (e.g. after iOS auto-zoom on a small field).
+   - follows visualViewport horizontally for the fixed song screen (left = offsetLeft, width = visual width) while zoomed/shifted
+   - after a field loses focus, if the page is still zoomed (scale > 1.01) or scrolled sideways, bring it back:
+     sideways scroll -> scroll to x=0; zoom -> briefly set maximum-scale=1 on the viewport meta, then restore the original meta
+     so the user's own pinch-zoom stays enabled. Never runs while a field is focused, and never while the user is pinching. */
+(function(){
+  var root=document.documentElement, vv=window.visualViewport;
+  var meta=document.querySelector('meta[name=viewport]');
+  var META0=meta ? meta.getAttribute('content') : '';
+  function mob(){ return window.matchMedia && window.matchMedia('(max-width: 600px), (max-height: 500px)').matches; }
+  function focusedField(){ var a=document.activeElement; return a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && a.type!=='checkbox' && a.type!=='file'; }
+  function hfit(){
+    if(!vv) return;
+    if(!mob() || (vv.scale<=1.01 && Math.abs(vv.offsetLeft)<1)){
+      root.style.removeProperty('--sbvl'); root.style.removeProperty('--sbvw'); root.classList.remove('sb-zoomed'); return;
+    }
+    root.style.setProperty('--sbvl', Math.round(vv.offsetLeft)+'px');
+    root.style.setProperty('--sbvw', Math.round(vv.width)+'px');
+    root.classList.add('sb-zoomed');
+  }
+  var resetting=false;
+  function resetZoom(){
+    if(!meta || resetting) return;
+    resetting=true;
+    meta.setAttribute('content', META0.replace(/,?\s*(maximum-scale|minimum-scale|user-scalable)\s*=\s*[^,]*/g,'') + ', maximum-scale=1');
+    setTimeout(function(){ meta.setAttribute('content', META0); resetting=false; setTimeout(function(){ unshift(); hfit(); }, 250); }, 350);
+  }
+  function unshift(){
+    if(!mob()) return;
+    var se=document.scrollingElement||document.documentElement;
+    if((window.scrollX||0)!==0 || se.scrollLeft!==0){ window.scrollTo(0, window.scrollY||0); se.scrollLeft=0; }
+  }
+  function recover(){
+    if(!mob() || focusedField()) return;
+    unshift();
+    if(vv && vv.scale>1.01) resetZoom();
+    hfit();
+  }
+  if(vv){ vv.addEventListener('resize', hfit); vv.addEventListener('scroll', hfit); }
+  window.addEventListener('resize', hfit);
+  window.addEventListener('orientationchange', function(){ setTimeout(recover,200); setTimeout(recover,600); });
+  window.addEventListener('scroll', function(){ if(mob() && (window.scrollX||0)!==0 && !focusedField()) unshift(); }, {passive:true});
+  document.addEventListener('focusout', function(){ setTimeout(recover,80); setTimeout(recover,450); setTimeout(recover,1000); }, true);
+  window.addEventListener('pageshow', function(){ setTimeout(recover,300); });
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) setTimeout(recover,300); });
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', hfit); else hfit();
+  window.addEventListener('load', function(){ setTimeout(recover,400); });
+})();
+</script>
+<style>
+@media (max-width:600px),(max-height:500px){
+ html.sb-zoomed #stage{left:var(--sbvl,0px)!important;right:auto!important;width:var(--sbvw,100%)!important}
+}
+</style>
 </body>
 </html>
