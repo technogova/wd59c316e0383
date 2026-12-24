@@ -1007,6 +1007,71 @@ body.dark #mctl .sgi{color:#5eead4}
  .pr.sel{border-color:transparent!important;box-shadow:0 1px 2px rgba(20,30,60,.07)!important}
 }
 </style>
+<style>
+/* ===== v4.8 (22.12.2026): phone song screen, bottom bar + scroll pill. Desktop / projector untouched. =====
+   Cause: on a ~320 CSS px wide phone (e.g. iPhone with Display Zoom) the song bottom bar (#mrow) was wider than the space
+   left beside "עוד"/"הסתר"; #mrow has overflow:hidden, so in RTL the left end was clipped: "שיר קודם" half cut, "שיר הבא" hidden.
+   Fix: on phones the five bar buttons share the available width (shrink to fit, capped at 76px), "עוד"/"הסתר" 40px wide.
+   Same phone condition as the other mobile rules: portrait phones and phone landscape. */
+@media (max-width:600px),(max-height:500px){
+ #mctl{padding:3px 3px!important;gap:3px!important;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))!important}
+ #mrow{gap:3px!important;justify-content:flex-start!important;overflow:hidden!important}
+ #mrow .mg{padding-inline:0!important;gap:3px!important;border-inline-width:0!important;flex:0 1 auto!important;min-width:0!important}
+ #mrow .mgpage{padding:0!important}
+ #mctl #mrow button{flex:1 1 0!important;max-width:76px!important;min-width:0!important;padding:0 1px!important;height:48px!important}
+ #mrow .mgpage button{min-width:0!important;height:48px!important}
+ #mrow .mg:not(.mgpage){flex:126 1 0!important;max-width:234px!important}
+ #mrow .mgpage{flex:102 1 0!important;max-width:156px!important}
+ #mctl #mrow button span{font-size:10.5px!important;white-space:nowrap!important;max-width:100%;overflow:hidden}
+ #mctl:not(.collapsed) #mtools,#mctl:not(.collapsed) #mtog{flex:0 0 40px!important;min-width:40px!important;width:40px!important;padding:0!important}
+ #mctl:not(.collapsed) #mtools span,#mctl:not(.collapsed) #mtog span{font-size:10px!important}
+ /* floating auto-scroll pill (#mauto) covered lyric lines: smaller, speed number hidden (speed is in "עוד") */
+ #mauto{padding:2px!important;gap:0!important;left:6px!important;opacity:.92}
+ #mauto button{min-width:36px!important;min-height:36px!important;height:36px!important;font-size:15px!important;padding:0 6px!important}
+ #mauto [data-ma=go]{min-width:0!important;padding:0 10px!important;font-size:14px!important}
+ #mauto b{display:none!important}
+ /* speed -/+ hidden on phones: the same speed control is in the "עוד" panel; the pill is now just the play/stop button, so it covers far less of the lyrics */
+ #mauto [data-ma=dn],#mauto [data-ma=up]{display:none!important}
+ #mauto [data-ma=go]{min-width:44px!important;min-height:44px!important;height:44px!important;padding:0 12px!important}
+ /* last lines can scroll clear of the pill and the bar */
+ #stage.mscroll #cols{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
+}
+@media (max-width:340px){
+ #mctl:not(.collapsed) #mtools,#mctl:not(.collapsed) #mtog{flex-basis:34px!important;min-width:34px!important;width:34px!important}
+ #mctl #mrow button span{font-size:10px!important}
+ #mctl{padding-left:2px!important;padding-right:2px!important}
+}
+@media (max-height:500px) and (orientation:landscape){
+ /* phone landscape: the open "עוד" panel pushed the bottom bar below the screen; float it above the bar instead */
+ #stage > #mextra:not([hidden]){position:absolute!important;left:0;right:0;bottom:var(--ctlh,58px);max-height:calc(100% - var(--ctlh,58px) - 8px);overflow-y:auto;z-index:46;box-shadow:0 -6px 18px rgba(20,30,60,.12)}
+}
+</style>
+<style>
+/* ===== v4.9 (24.12.2026): phone end-of-song suggestions (same artist / same style), inline under the last line. Desktop / projector untouched. ===== */
+@media (max-width:600px),(max-height:500px){
+ #sb49{direction:rtl;margin:14px 2px 0;padding:0;font-family:inherit;color:var(--fg)}
+ #sb49 .sb49g{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 6px 4px;margin:0 0 10px}
+ #sb49 h3{margin:4px 6px 2px;font-size:14px;font-weight:700;color:var(--mut);line-height:1.3;text-align:right}
+ #sb49 h3 b{color:var(--fg);font-weight:700}
+ #sb49 button.sb49r{display:flex;align-items:baseline;gap:8px;width:100%;min-height:40px;padding:6px 8px;margin:0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;color:var(--fg);font:inherit;text-align:right;cursor:pointer;box-sizing:border-box}
+ #sb49 h3 + button.sb49r{border-top:0}
+ #sb49 .sb49t{font-size:15px;font-weight:600;line-height:1.3;flex:1 1 auto;min-width:0;overflow-wrap:anywhere;text-align:start}
+ #sb49 .sb49a{font-size:12.5px;color:var(--mut);line-height:1.3;flex:0 1 auto;max-width:45%;overflow-wrap:anywhere;text-align:start}
+ #sb49 button.sb49r:active{background:var(--line)}
+ /* the floating scroll pill (left edge ~6px, right edge ~81px) sits over the left side of suggestion rows: keep row text out of its strip */
+ #sb49 button.sb49r{padding-left:76px}
+ /* the end of the song can scroll up until the last suggestion row sits above the bottom bar */
+ #stage.mscroll #cols:has(#sb49){padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))!important}
+ /* leftover (a) from 4.8: chord-only lines (.ln.co: repeated-chorus chord rows, intros) ran under the floating scroll pill at the bottom left.
+    Keep them out of the pill's strip (pill right edge ~81px); long rows wrap instead of running underneath. */
+ #stage.mscroll #cols .ln.co{padding-left:84px!important;box-sizing:border-box}
+ #stage.mscroll #cols .ln.co .cs{white-space:normal}
+ /* leftover (b) from 4.8: phone landscape, the end-of-song suggestions window covered the bottom bar; end it above the bar */
+}
+@media (max-height:500px) and (orientation:landscape){
+ #endPanel{bottom:calc(var(--ctlh,58px) + 4px)!important}
+}
+</style>
 <script>
 /* web/PWA build: register the offline service worker (cache-first, precaches everything on the first visit) */
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
@@ -2569,7 +2634,7 @@ function mobAuto() {
     if (!S || !S.auto || view !== 'stage' || !MOB()) { $('stage').classList.remove('mauto'); return; }
     if (mlast && !anyOverlay()) { macc += MPX[autoLevel()] * Math.min(0.1, (ts - mlast) / 1000); var px = Math.floor(macc); if (px >= 1) { c.scrollTop += px; macc -= px; } }
     mlast = ts;
-    if (c.scrollTop + c.clientHeight >= c.scrollHeight - 1) { S.auto = false; updateCtl(); $('stage').classList.remove('mauto'); updateMauto(); toast('סוף השיר · הגלילה נעצרה'); return; }
+    if (c.scrollTop + c.clientHeight >= (window.SB49_SONG_END ? Math.min(c.scrollHeight, window.SB49_SONG_END()) : c.scrollHeight) - 1) { S.auto = false; updateCtl(); $('stage').classList.remove('mauto'); updateMauto(); toast('סוף השיר · הגלילה נעצרה'); return; }   /* v4.9 */
     mraf = requestAnimationFrame(tick);
   })(0);
 }
@@ -2814,6 +2879,102 @@ syncFilterUI(); refreshHome(true); focusQ();
 window.SONGBOOK_APP = { addSet: addToSet, upcoming: upcoming, progress: progress, songs: SONGS, parseBody: parseBody, parseChord: parseChord, sanitize: sanitize, variant: function () { return variant; }, fwdSide: fwdSide, byId: BYID, autoState: function () { return S ? { on: !!S.auto, lvl: autoLevel() } : null; }, pool: pool, filters: function () { return ST.filters; }, openId: function (id) { openSong(BYID[id]); }, view: function (v) { if (S) { S.v = v; draw(); } }, openSong: function (title, artist) { var t = norm(title), a = artist ? norm(artist) : ''; openSong(SONGS.filter(function (s) { return s._t === t && (!a || s._q.indexOf(a) >= 0); })[0]); }, panel: function () { return view === 'stage' && S ? S.endP : homeP; }, chain: eveningChain, state: function () { return ST; }, cur: function () { return S; }, canSave: function () { return canSave; }, keyOf: keyOf, byKey: BYKEY, open: function (s) { openSong(s); }, act: function (a) { ctlAct(a); }, refreshHome: function () { refreshHome(true); }, toast: function (m) { toast(m); }, relayout: function () { if (view === 'stage' && S) layout(true); } };
 $('shead').addEventListener('click', function (e) { if (e.target.closest('#rhTog')) { e.stopPropagation(); toggleRh(); } });
 window.SB_READY = true;
+/* ===== v4.9 (24.12.2026): phone end-of-song suggestions, inline under the last line of the song. Phones only. ===== */
+(function () {
+  'use strict';
+  if (typeof draw !== 'function' || typeof MOB !== 'function') return;
+  var Q = window.SONGBOOK_QUEUE || {};
+  var N = 5;
+  function vague(st) { return !st || st === 'israeli' || st === 'other'; }
+  function styleOf(s) { var qs = s.q && s.q.style; if (!vague(qs)) return qs; if (!vague(s.style)) return s.style; return qs || s.style || ''; }
+  function energyOf(s) { return s.q && s.q.e ? s.q.e : (+s.energy || 3); }
+  function known(s) { return [(s.q && s.q.hit) || s.hit ? 1 : 0, s.q && s.q.fam != null ? s.q.fam : 40, s.q && s.q.list ? 1 : 0]; }
+  function byKnown(a, b) { var ka = known(a), kb = known(b); return kb[0] - ka[0] || kb[1] - ka[1] || kb[2] - ka[2] || String(a.title).localeCompare(String(b.title)); }
+  function arts(s) { return (s.q && s.q.artists) || (Q.artistTokens ? Q.artistTokens(s.artist) : []); }
+  function nt(s) { return (s.q && s.q.nt) || String(s.title || '').toLowerCase().replace(/[^a-z0-9\u05d0-\u05ea]+/g, ''); }
+  function sameT(a, b) { return Q.sameTitle ? Q.sameTitle(a, b) : a === b; }
+  function sameA(a, b) { return Q.sameArtist ? Q.sameArtist(a, b) : false; }
+  function artistKey(s) { return arts(s)[0] || String(s.artist || ''); }
+
+  function build(cur) {
+    var P = pool().filter(function (s) { return s !== cur && s.id !== cur.id && !(s.q && s.q.excluded); });
+    var seen = [nt(cur)];
+    var ca = arts(cur), hasArtist = !!String(cur.artist || '').trim() && ca.length > 0;
+    var artist = [];
+    if (hasArtist) {
+      var ac = P.filter(function (s) { return sameA(ca, arts(s)); }).sort(byKnown);
+      for (var i = 0; i < ac.length && artist.length < N; i++) { var t = nt(ac[i]); if (seen.some(function (x) { return sameT(x, t); })) continue; seen.push(t); artist.push(ac[i]); }
+    }
+    var st = styleOf(cur), isVague = vague(st), ce = energyOf(cur), sd = Q.styleDist || function (a, b) { return a === b ? 0 : 3; };
+    var base = P.filter(function (s) {
+      if (s.language !== cur.language) return false;
+      if (hasArtist && sameA(ca, arts(s))) return false;
+      var t = nt(s); return !seen.some(function (x) { return sameT(x, t); });
+    });
+    var tiers;
+    if (!isVague) {
+      tiers = [base.filter(function (s) { return sd(styleOf(s), st) === 0; }), base.filter(function (s) { return sd(styleOf(s), st) === 1; })];
+    } else {
+      // vague style ("israeli" / "other"): same language, close energy; prefer songs that are also only vaguely tagged
+      var close = base.filter(function (s) { return Math.abs(energyOf(s) - ce) <= 1; });
+      tiers = [close.filter(function (s) { return vague(styleOf(s)); }), close, base];
+    }
+    var style = [], used = {}, per = {};
+    function take(list, cap) {
+      list = list.filter(function (s) { return !used[s.id]; }).sort(function (a, b) {
+        if (isVague) { var d = Math.abs(energyOf(a) - ce) - Math.abs(energyOf(b) - ce); if (d) return d; }
+        return byKnown(a, b);
+      });
+      for (var j = 0; j < list.length && style.length < N; j++) {
+        var s = list[j], t = nt(s), k = artistKey(s);
+        if (seen.some(function (x) { return sameT(x, t); })) continue;
+        if (cap && (per[k] || 0) >= cap) continue;
+        seen.push(t); used[s.id] = 1; per[k] = (per[k] || 0) + 1; style.push(s);
+      }
+    }
+    tiers.forEach(function (l) { take(l, 2); });
+    tiers.forEach(function (l) { take(l, 0); });   // fill up if the artist cap left gaps
+    return { artist: artist, style: style };
+  }
+
+  function row(s) {
+    return '<button type="button" class="sb49r" dir="' + (s.rtl ? 'rtl' : 'ltr') + '" data-id="' + s.id + '"><span class="sb49t" dir="auto">' + esc(s.title) + '</span>' +
+      (String(s.artist || '').trim() ? '<span class="sb49a" dir="auto">' + esc(s.artist) + '</span>' : '') + '</button>';
+  }
+  function group(title, list, kind) {
+    if (!list.length) return '';
+    return '<section class="sb49g" data-kind="' + kind + '"><h3 dir="rtl">' + title + '</h3>' + list.map(row).join('') + '</section>';
+  }
+  function render() {
+    var cols = document.getElementById('cols'); if (!cols) return;
+    var old = document.getElementById('sb49'); if (old) old.remove();
+    if (!MOB() || !S || !S.song || view !== 'stage') return;
+    if (!cols.querySelector('.col')) return;
+    var r;
+    try { r = build(S.song); } catch (e) { return; }
+    var h = group('עוד של <bdi>' + esc(String(S.song.artist || '').trim()) + '</bdi>', r.artist, 'artist') + group('עוד באותו סגנון', r.style, 'style');
+    if (!h) return;
+    var box = document.createElement('div'); box.id = 'sb49'; box.dir = 'rtl'; box.innerHTML = h;
+    cols.appendChild(box);
+    window.SB49_LAST = { song: S.song.id, artist: r.artist.map(function (s) { return s.id; }), style: r.style.map(function (s) { return s.id; }) };
+  }
+  var _draw = draw;
+  draw = function () { var out = _draw.apply(this, arguments); render(); return out; };
+
+  document.getElementById('cols').addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('#sb49 button.sb49r'); if (!b) return;
+    e.stopPropagation();
+    var s = BYID[b.dataset.id]; if (!s) return;
+    openSong(s);   // layout(false) puts the new song at its top
+  });
+
+  // auto-scroll on phones: stop when the end of the song itself is reached, not after the suggestion lists
+  window.SB49_SONG_END = function () {
+    var c = document.getElementById('cols'), box = document.getElementById('sb49');
+    if (!box) return c.scrollHeight;
+    return box.getBoundingClientRect().top - c.getBoundingClientRect().top + c.scrollTop;
+  };
+})();
 })();
 
 </script>
